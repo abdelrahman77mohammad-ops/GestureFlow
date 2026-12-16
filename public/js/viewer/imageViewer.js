@@ -11,7 +11,9 @@ export class ImageViewer {
     this.img.addEventListener('load', () => { this.draw(); this.img.style.visibility = ''; });      // never shown before it has its size
     new ResizeObserver(() => this.draw()).observe(this.el);
   }
-  load(patient) { this.patient = patient; this.images = patient?.images ?? []; this.history = []; this.view = { index: 0, zoom: 1, x: 0, y: 0 }; this.draw(); }
+  load(patient) { this.patient = patient; this.images = patient?.images ?? []; this.history = []; 
+    this.ready = this.images.map((x) => Object.assign(new Image(), { src: `/images/${x.file}` }));       // loaded now, so turning a page shows no black moment
+    this.view = { index: 0, zoom: 1, x: 0, y: 0 }; this.draw(); }
   get position() { return { index: this.view.index + 1, total: this.images.length }; }
   get text() { return `Image ${this.position.index} of ${this.position.total}`; }
 

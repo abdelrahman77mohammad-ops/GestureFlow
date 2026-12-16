@@ -28,7 +28,7 @@ export function createApp(db, { now } = {}) {
     next();
   });
   app.use('/vendor/mediapipe', express.static(join(ROOT, 'node_modules/@mediapipe/tasks-vision'), { maxAge: '7d' }));
-  app.use(express.static(join(ROOT, 'public'), { setHeaders: (r, p) => r.set('Cache-Control', p.endsWith('.task') ? 'public, max-age=604800' : 'no-cache') }));
+  app.use(express.static(join(ROOT, 'public'), { setHeaders: (r, p) => r.set('Cache-Control', /\.(task|jpg)$/.test(p) ? 'public, max-age=604800' : 'no-cache') }));
 
   const api = express.Router();
   api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
