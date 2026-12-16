@@ -6,6 +6,12 @@ CSE251 Software Engineering, Alamein International University.
 
 > Demonstration system with simulated patients and computer-drawn sample images. It is not a clinical tool.
 
+## Demo
+
+[![The surgeon's screen](docs/screenshots/viewer.png)](docs/demo/gestureflow-demo.mp4)
+
+[Watch the demo video](docs/demo/gestureflow-demo.mp4) (1 minute): voice commands, zoom with both hands, a dictated note, and switching patient.
+
 ## Team
 
 | Name | Service | Requirements | Main folders |
