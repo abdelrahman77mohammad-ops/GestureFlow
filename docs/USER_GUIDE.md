@@ -21,7 +21,7 @@
 
 Gesture control turns off after 10 seconds without a command. Lower your hand before you arm it again.
 
-Keep your hand in the middle of the camera picture, so there is room to swipe to both sides. After a swipe, hold your hand still for a moment and bring it back slowly: a fast return is a swipe the other way. Good light helps most, because a webcam takes fewer pictures in a dark room.
+You can swipe with the whole arm, or keep the arm still and turn only the wrist, like turning a page. Wait about a second between two swipes. Keep your hand in the middle of the camera picture, so there is room to swipe to both sides. After a swipe, hold your hand still for a moment and bring it back slowly: a fast return is a swipe the other way. Good light helps most, because a webcam takes fewer pictures in a dark room.
 
 ### Voice
 

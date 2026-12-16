@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { GestureManager } from '../public/js/gesture/managers.js';
 import { HandFrame } from '../public/js/gesture/handFrame.js';
 import { scoreTrial, susScore, tTestP, analyseStudy, percentile } from '../public/js/evaluation/score.js';
+import { readFileSync } from 'node:fs';
 import { hand, Player, SETTINGS, ASPECT } from './fakeHand.js';
 
 const player = (over = {}) => new Player(new GestureManager({ ...SETTINGS, ...over }, ASPECT));
@@ -51,6 +52,17 @@ test('FR 3.1 a dark room: the hand is lost on the way and comes back further alo
 });
 test('FR 3.1 the hand leaves the picture at the side it moves to', () => {
   const p = armed(); p.hold(700, hand('OPEN_PALM', 0.28, 0.7)).clear(); p.move(100, (k) => hand('OPEN_PALM', 0.28 - 0.15 * k, 0.7)).none(400); assert.equal(count(p, 'SWIPE_LEFT'), 1);
+});
+test('FR 3.1 a real swipe with the wrist, from a recording in a dark room with about 8 pictures a second', () => {
+  const p = armed(), { angles } = JSON.parse(readFileSync(new URL('./wristSwipe.json', import.meta.url))), t0 = p.t, at = (t) => angles.findLast(([x]) => x <= t)[1];
+  for (let t = 0; t < 5800; t += 120) { const a = at(t); p.events.push(...p.m.process({ t: t0 + t, hands: a === null ? [] : [hand('OPEN_PALM', 0.6, 0.7, { size: 0.22, tilt: a })] })); p.m.arming.noteCommand(t0 + t); }
+  const s = p.events.filter((e) => e.type.startsWith('SWIPE')).map((e) => `${e.type.slice(6)} ${((e.t - t0) / 1000).toFixed(1)}`); assert.deepEqual(s.filter((x) => Number(x.split(' ')[1]) < 3.8).map((x) => x.split(' ')[0]), ['LEFT', 'LEFT'], s.join());
+});
+test('FR 4.1 turning the hand slowly, or a little, is not a swipe', () => {
+  const p = armed(); p.move(1500, (k) => hand('OPEN_PALM', 0.5, 0.7, { tilt: 45 * k })).move(1500, (k) => hand('OPEN_PALM', 0.5, 0.7, { tilt: 45 - 45 * k })).move(120, (k) => hand('OPEN_PALM', 0.5, 0.7, { tilt: 15 * k })); assert.equal(count(p, 'SWIPE_LEFT') + count(p, 'SWIPE_RIGHT'), 0);
+});
+test('FR 4.2 the way back of the wrist is not a second swipe', () => {
+  const p = armed(), w = (a) => hand('OPEN_PALM', 0.5, 0.7, { tilt: a }); p.move(130, (k) => w(-40 * k)).hold(300, w(-40)).move(130, (k) => w(-40 + 55 * k)).hold(800, w(0)); assert.equal(count(p, 'SWIPE_LEFT'), 1); assert.equal(count(p, 'SWIPE_RIGHT'), 0);
 });
 test('FR 4.1 lowering the hand, or taking it away slowly, is not a swipe', () => {
   const p = armed(); p.move(250, (k) => hand('OPEN_PALM', 0.5, 0.7 + 0.4 * k)).none(600).hold(400, hand('OPEN_PALM', 0.5, 0.7)).move(900, (k) => hand('OPEN_PALM', 0.5 - 0.35 * k, 0.7)).none(600); assert.equal(count(p, 'SWIPE_LEFT') + count(p, 'SWIPE_RIGHT'), 0);

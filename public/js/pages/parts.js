@@ -92,7 +92,7 @@ export function voiceBox(engine) {
     fill(heard, x ? [h('span', {}, x.typed ? 'Typed ' : 'Heard '), h('q', {}, x.text), x.confidence === null ? null : h('span', {}, ` ${x.confidence}%`), x.result ? ` → ${x.result}` : ''] : h('span.muted', {}, 'What you say or type appears here.'));
   } };
 }
-export const GESTURE_CARD = [['Arm', 'Hold an open palm still, fingers up, for 1 second'], ['Next image', 'Swipe an open hand to the left'], ['Previous image', 'Swipe an open hand to the right'], ['Zoom', 'Pinch with both hands, then move them apart or together. Move both to the side to move the image'],
+export const GESTURE_CARD = [['Arm', 'Hold an open palm still, fingers up, for 1 second'], ['Next image', 'Swipe an open hand to the left, with the arm or only the wrist'], ['Previous image', 'Swipe an open hand to the right, with the arm or only the wrist'], ['Zoom', 'Pinch with both hands, then move them apart or together. Move both to the side to move the image'],
   ['Pan', 'Zoom in first, then pinch with one hand and drag'], ['Confirm', 'Thumbs-up, held for 0.4 seconds'], ['Cancel', 'Thumbs-down, held for 0.4 seconds']];
 // FR 22.1
 export const referenceCard = (engine) => h('div.card-grid', {}, h('section.panel', {}, h('h2', {}, 'Gestures'), h('dl', {}, GESTURE_CARD.map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, a === 'Arm' ? b.replace('1 second', `${engine.settings.armingHold} s`) : b))))),
