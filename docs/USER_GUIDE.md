@@ -11,8 +11,8 @@
 | To do this | Do this |
 |---|---|
 | Arm (start) | Hold an open palm still, fingers up, for 1 second. The ring fills. |
-| Next image | Swipe an open hand quickly to the left |
-| Previous image | Swipe an open hand quickly to the right |
+| Next image | Tilt your open hand to the right, or swipe it quickly to the right |
+| Previous image | The same to the left. The direction can be switched in Camera check |
 | Zoom | Pinch with both hands, then move them apart or together |
 | Zoom and move together | While you zoom, move both hands right, left, up or down. The image follows them |
 | Move a zoomed image | Pinch with one hand and drag |
@@ -21,7 +21,7 @@
 
 Gesture control turns off after 10 seconds without a command. Lower your hand before you arm it again.
 
-You can swipe with the whole arm, or keep the arm still and turn only the wrist, like turning a page. Wait about a second between two swipes. Keep your hand in the middle of the camera picture, so there is room to swipe to both sides. After a swipe, hold your hand still for a moment and bring it back slowly: a fast return is a swipe the other way. Good light helps most, because a webcam takes fewer pictures in a dark room.
+You can swipe with the whole arm, or keep the arm still and turn only the wrist, like turning a page. Wait about a second between two swipes. Keep your hand in the middle of the camera picture, so there is room to swipe to both sides. After a swipe, hold your hand still for a moment and bring it back slowly: a fast return is a swipe the other way. One tilt turns one page, also when you keep the hand tilted. Bring it upright before the next one. Good light helps most, because a webcam takes fewer pictures in a dark room.
 
 ### Voice
 

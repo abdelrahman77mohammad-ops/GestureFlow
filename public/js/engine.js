@@ -50,6 +50,9 @@ export class Engine extends EventTarget {
   }
   // After a login the microphone starts by itself, so the surgeon never has to touch a button. It can still be turned off.
   voiceOnAtLogin() { if (this.can) pref.set('mic', 'on'); }
+  // Which way turns the pages forward. Everyone can choose, and the choice stays on this computer.
+  get rightIsNext() { return pref.get('swipe') !== 'left'; }
+  switchSwipe() { pref.set('swipe', this.rightIsNext ? 'left' : 'right'); this.changed(); }
   toggleCamera() { const on = !['on', 'starting'].includes(this.camera.state); pref.set('camera', on ? 'on' : 'off'); if (on) this.camera.start(); else this.camera.stop(); }
   toggleMic() { const on = this.mic.state !== 'listening'; pref.set('mic', on ? 'on' : 'off'); if (on) this.mic.start(); else this.mic.stop(); }        // FR 5.5
 
@@ -65,8 +68,7 @@ export class Engine extends EventTarget {
     const v = this.viewer, send = (name, value) => this.send({ name, value, source: 'gesture' }), measure = () => { this.commandTimes.push(performance.now() - captured); if (this.commandTimes.length > 500) this.commandTimes.shift(); };
     const quiet = () => this.gate.practice || this.gate.pending || !this.gestures.arming.isArmed();          // the same rule as for one-time commands
     switch (e.type) {
-      case 'SWIPE_LEFT': send('nextImage'); measure(); break;
-      case 'SWIPE_RIGHT': send('previousImage'); measure(); break;
+      case 'SWIPE_LEFT': case 'SWIPE_RIGHT': send((e.type === 'SWIPE_RIGHT') === this.rightIsNext ? 'nextImage' : 'previousImage'); measure(); break;
       case 'THUMBS_UP': send('confirm'); break;
       case 'THUMBS_DOWN': send('cancel'); break;
       case 'ZOOM_START': case 'PAN_START': this.base = { ...v.view }; if (!quiet()) v.remember(); break;
@@ -88,6 +90,7 @@ export class Engine extends EventTarget {
     if (!b || this.gate.pending) return;
     const same = b.zoom === v.zoom && b.x === v.x && b.y === v.y;
     if (same && !this.gate.practice) this.viewer.history.pop();
+    if (name === 'pan' && b.zoom === 1 && source === 'gesture' && !this.gate.practice) return;      // nothing to move at 100%, usually a hand seen from the side
     this.send({ name, value: same, source });
   }
 

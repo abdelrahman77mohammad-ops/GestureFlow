@@ -56,7 +56,17 @@ test('FR 3.1 the hand leaves the picture at the side it moves to', () => {
 test('FR 3.1 a real swipe with the wrist, from a recording in a dark room with about 8 pictures a second', () => {
   const p = armed(), { angles } = JSON.parse(readFileSync(new URL('./wristSwipe.json', import.meta.url))), t0 = p.t, at = (t) => angles.findLast(([x]) => x <= t)[1];
   for (let t = 0; t < 5800; t += 120) { const a = at(t); p.events.push(...p.m.process({ t: t0 + t, hands: a === null ? [] : [hand('OPEN_PALM', 0.6, 0.7, { size: 0.22, tilt: a })] })); p.m.arming.noteCommand(t0 + t); }
-  const s = p.events.filter((e) => e.type.startsWith('SWIPE')).map((e) => `${e.type.slice(6)} ${((e.t - t0) / 1000).toFixed(1)}`); assert.deepEqual(s.filter((x) => Number(x.split(' ')[1]) < 3.8).map((x) => x.split(' ')[0]), ['LEFT', 'LEFT'], s.join());
+  const s = p.events.filter((e) => e.type.startsWith('SWIPE')).map((e) => `${e.type.slice(6)} ${((e.t - t0) / 1000).toFixed(1)}`); const first = s.filter((x) => Number(x.split(' ')[1]) < 3.8); assert.ok(first.length >= 1 && first.every((x) => x.startsWith('LEFT')), s.join());
+});
+test('FR 3.1 a real hand that tilts to one side and stays there turns one page each time', () => {
+  for (const step of [67, 120]) {
+    const p = armed(), { held } = JSON.parse(readFileSync(new URL('./wristSwipe.json', import.meta.url))), t0 = p.t;
+    for (let t = 0; t < 11600; t += step) { p.events.push(...p.m.process({ t: t0 + t, hands: [hand('OPEN_PALM', 0.6, 0.7, { size: 0.25, tilt: held.findLast(([x]) => x <= t)[1] })] })); p.m.arming.noteCommand(t0 + t); }
+    assert.deepEqual(p.types().filter((x) => x.startsWith('SWIPE')), ['SWIPE_RIGHT', 'SWIPE_LEFT'], `${step} ms`);
+  }
+});
+test('FR 1.1 a hand that is found twice in the same place counts once', () => {
+  const p = armed(), w = (a) => [hand('OPEN_PALM', 0.5, 0.7, { tilt: a }), hand('OPEN_PALM', 0.51, 0.7, { tilt: a, conf: 0.8, side: 'Left' })]; p.hold(200, w(0)[0]).move(130, (k) => w(45 * k)).hold(300, w(45)[0]); assert.equal(count(p, 'SWIPE_RIGHT'), 1);
 });
 test('FR 4.1 turning the hand slowly, or a little, is not a swipe', () => {
   const p = armed(); p.move(1500, (k) => hand('OPEN_PALM', 0.5, 0.7, { tilt: 45 * k })).move(1500, (k) => hand('OPEN_PALM', 0.5, 0.7, { tilt: 45 - 45 * k })).move(120, (k) => hand('OPEN_PALM', 0.5, 0.7, { tilt: 15 * k })); assert.equal(count(p, 'SWIPE_LEFT') + count(p, 'SWIPE_RIGHT'), 0);

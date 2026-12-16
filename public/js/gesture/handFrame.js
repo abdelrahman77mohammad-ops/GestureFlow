@@ -10,7 +10,7 @@ export class HandFrame {
     this.size = Math.max(d(p[0], p[9]), 1.25 * d(p[5], p[17]), 1e-4);
     const palm = [0, 5, 9, 13, 17];
     this.center = [0, 1].map((k) => palm.reduce((s, i) => s + p[i][k], 0) / palm.length);
-    this.swipePoint = [0, 1].map((k) => (this.center[k] + p[12][k]) / 2);      // palm and fingertip together, so a flick of the wrist counts too
+    this.tipX = p[12][0];
     const way = [0, 1].map((k) => (p[9][k] + p[12][k]) / 2 - p[0][k]);
     this.angle = Math.atan2(way[0], -way[1]) * 180 / Math.PI;                       // where the fingers point: 0 = up, minus = left
     this.pinchPoint = [(p[4][0] + p[8][0]) / 2, (p[4][1] + p[8][1]) / 2];

@@ -10,7 +10,7 @@ export class GestureDetector {
 //   1. the hand is followed all the way,
 //   2. it is lost on the way and comes back as an open hand,
 //   3. it leaves the picture at the side it was moving to,
-//   4. the arm rests and only the wrist turns, like turning a page. This is how most people swipe.
+//   4. the arm rests and the open hand tilts to one side, like turning a page. This is how most people swipe.
 const LOST_MS = 500, FASTEST = 45;        // no hand moves more than 45 hand-sizes a second: that is a tracking error
 export class SwipeDetector extends GestureDetector {
   constructor(settings) { super(); this.settings = settings; this.paths = new Map(); this.last = this.lastMove = -Infinity; this.reported = -Infinity; }
@@ -27,11 +27,11 @@ export class SwipeDetector extends GestureDetector {
       if (!p) continue;
       p.t = t; p.left = false;
       if (['FIST', 'PINCH', 'THUMBS_UP', 'THUMBS_DOWN'].includes(h.pose) || t - p.open > 500) { this.paths.delete(h.id); continue; }
-      const q = { t, x: h.center[0], y: h.center[1], flick: h.swipePoint[0], angle: h.angle, size: h.size, open }, b = p.points.at(-1);
+      const q = { t, x: h.center[0], y: h.center[1], tip: h.tipX, angle: h.angle, size: h.size, open }, b = p.points.at(-1);
       if (b && Math.hypot(q.x - b.x, q.y - b.y) / q.size / ((t - b.t) / 1000) > FASTEST) p.points = [];
       p.points.push(q);
       while (t - p.points[0].t > 700) p.points.shift();
-      const m = p.sure >= 3 && (this.measure(p.points) ?? (hands.length === 1 ? this.wrist(p.points) : null));                    // FR 4.3: an open hand in at least 3 pictures
+      const tilt = hands.length === 1 ? this.tilt(p, q) : null, m = p.sure < 3 ? null : tilt || this.measure(p.points);      // FR 4.3: an open hand in at least 3 pictures
       if (m) { const e = this.decide(m, t); if (e && e.type !== 'IGNORED') p.points = [q]; else if (e && /600/.test(e.reason)) p.points = [q]; add(e); }
     }
     return out;
@@ -40,7 +40,7 @@ export class SwipeDetector extends GestureDetector {
   measure(points) {
     const b = points.at(-1); let best = null;
     for (const [i, a] of points.slice(0, -1).entries()) {
-      const size = (a.size + b.size) / 2, palm = b.x - a.x, flick = b.flick - a.flick, dx = Math.abs(flick) > Math.abs(palm) ? flick : palm, length = Math.abs(dx) / size;
+      const size = (a.size + b.size) / 2, palm = b.x - a.x, tip = b.tip - a.tip, dx = Math.abs(a.angle) < 30 && Math.abs(b.angle) < 30 && Math.abs(tip) > Math.abs(palm) ? (palm + tip) / 2 : palm, length = Math.abs(dx) / size;
       if (b.t - a.t < 60 || Math.abs(b.y - a.y) > 0.6 * Math.abs(dx) || length < this.settings.swipeDistance) continue;
       let lost = 0, moving = false;
       for (let k = i + 1; k < points.length; k++) {
@@ -54,18 +54,19 @@ export class SwipeDetector extends GestureDetector {
     }
     return best;
   }
-  // The fingers turn at least 25 degrees to one side within 0.4 s, and end at least 20 degrees to that side.
-  // People first lean the hand a little the other way (up to about 18 degrees), and that must not count.
-  wrist(points) {
-    const b = points.at(-1), far = 25 * this.settings.swipeDistance / 1.5; let best = null;
-    if (Math.abs(b.angle) < 20 || Math.abs(b.angle) > 80) return null;
-    for (const a of points.slice(0, -1)) {
-      const turn = b.angle - a.angle, dt = (b.t - a.t) / 1000;
-      if (!a.open || dt < 0.03 || dt > 0.4 || Math.abs(turn) < far || Math.sign(turn) !== Math.sign(b.angle) || Math.abs(b.y - a.y) > 0.8 * b.size) continue;
-      const length = 2 * 1.9 * Math.sin(Math.abs(turn) * Math.PI / 360), speed = length / dt;          // the path of the fingertips, in hand-sizes
-      if (speed >= this.settings.swipeSpeed * 0.45 && (!best || speed > best.speed)) best = { speed: Math.max(speed, this.settings.swipeSpeed), length, dx: turn };
-    }
-    return best;
+  // The hand is upright, then it tilts at least 25 degrees. One tilt is one swipe, however long it is held: the hand
+  // must be upright again before the next one, so the way back never counts. A slow lean is not a swipe.
+  tilt(p, q) {
+    const far = 25 * this.settings.swipeDistance / 1.5, side = Math.abs(q.angle);
+    if (side < 20) { p.upright ??= { from: q.t, y: q.y }; p.upright.to = q.t; return null; }
+    const u = p.upright;
+    if (!u) return null;
+    if (q.t - u.to > LOST_MS) { p.upright = null; return null; }
+    if (side < far || side > 105) return null;
+    const fast = p.points.some((a) => q.t - a.t <= 350 && Math.sign(q.angle) * (q.angle - a.angle) >= 20) || q.t - p.points.at(-2)?.t > 100;
+    if (!fast || u.to - u.from < 80 || Math.abs(q.y - u.y) > 0.9 * q.size) return null;      // still turning: the next picture may show enough
+    p.upright = null;
+    return { speed: this.settings.swipeSpeed, length: +(3.8 * Math.sin(side * Math.PI / 360)).toFixed(1), dx: q.angle, tilt: true };
   }
   leaving(points, width) {
     const b = points.at(-1), a = points.findLast((p) => b.t - p.t >= 30 && b.t - p.t <= 300 && Math.abs(b.x - p.x) / b.size > 0.35);
@@ -80,7 +81,7 @@ export class SwipeDetector extends GestureDetector {
       this.reported = t;
       return { type: 'IGNORED', of: type, t, value, reason: `Too slow: ${value.speed} hand-sizes/s, needs ${this.settings.swipeSpeed}` };
     }
-    if (t - this.lastMove < 1000 && type !== this.lastType) {
+    if (!m.tilt && t - this.lastMove < 1000 && type !== this.lastType) {
       this.reported = t;
       return { type: 'IGNORED', of: type, t, value, reason: 'The hand came back after the last swipe (600 ms rule, 1 s for the way back)' };
     }

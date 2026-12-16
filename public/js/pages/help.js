@@ -24,7 +24,7 @@ export function helpPage(main, engine) {
 const STEPS = [
   ['Welcome to GestureFlow', 'You control images, results and notes with your hands and your voice. Voice turns on by itself after you log in. Turn on the camera with the button under the camera picture.'],
   ['Hold an open palm for 1 second', 'Keep your fingers up and your hand still. The ring fills, and then the system is Armed. Without this, every gesture is ignored.'],
-  ['Swipe, zoom and pan', 'Swipe an open hand quickly to the left for the next image. Pinch with both hands to zoom. Pinch with one hand to move a zoomed image.'],
+  ['Swipe, zoom and pan', 'Tilt your open hand to the right for the next image and to the left for the previous one, like turning a page. Pinch with both hands to zoom. Pinch with one hand to move a zoomed image.'],
   ['Say "Flow" first', 'For example: "Flow, open lab results". When the system is Armed you can leave "Flow" out. You can also type the command.'],
   ['Important actions ask first', 'Saving a note, discarding a note and switching patient show a question. Answer with a thumbs-up or "confirm", a thumbs-down or "cancel". No answer means no change.'],
 ];

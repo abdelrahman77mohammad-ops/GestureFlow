@@ -2,6 +2,7 @@
 import { h, fill, pill, time } from '../ui.js';
 import { cameraView, inputButtons, stateRing } from './parts.js';
 
+const swipeChoice = (engine) => { const text = h('span', {}), el = h('div.row.between', {}, text, h('button', { onclick: () => { engine.switchSwipe(); show(); } }, 'Switch direction')), show = () => { text.textContent = engine.rightIsNext ? 'Hand to the right: next image. Hand to the left: previous image.' : 'Hand to the left: next image. Hand to the right: previous image.'; }; show(); return el; };
 const NAMES = { ARMED: 'Open palm', SWIPE_LEFT: 'Swipe left', SWIPE_RIGHT: 'Swipe right', ZOOM_END: 'Zoom', PAN_END: 'Pan', THUMBS_UP: 'Thumbs-up', THUMBS_DOWN: 'Thumbs-down' };
 export function cameraPage(main, engine) {
   const cam = cameraView(engine, true), inputs = inputButtons(engine, false), ring = stateRing(), log = h('div.g-log', {}), range = h('p.distance', {}), light = h('p.small', {}), rows = [], a = engine.gestures.arming, s = engine.settings;
@@ -28,8 +29,8 @@ export function cameraPage(main, engine) {
   };
   const tick = () => { const armed = a.isArmed(), left = a.secondsLeft(performance.now()); ring.set(a.state(), armed ? left / s.autoDisarm : a.progress, Math.ceil(left)); inputs.update(); if (engine.camera.state !== 'on') range.textContent = light.textContent = ''; };
   fill(main, h('div.title', {}, h('h1', {}, 'Camera check'), h('p', {}, 'See what the system sees before you use it. Nothing on this page changes a record.')),
-    h('div.cam-grid', {}, h('section.panel', {}, cam.el, h('div.row.between', {}, ring.el, range), light, inputs.el), h('section.panel', {}, h('h2', {}, 'Gesture log'), log),
-      h('section.panel.soft.full', {}, h('h2', {}, 'How to read this screen'), h('ul', {}, h('li', {}, `Hold an open palm still, fingers up, for ${s.armingHold} s to arm. The ring fills as you hold.`), h('li', {}, 'Swipes must be fast, long and straight. Slow waves and quick repeats are ignored, and the log says why.'), h('li', {}, 'After a swipe, bring your hand back slowly so it is not read as a swipe the other way.'), h('li', {}, `Tracking below ${s.minTracking}% is ignored. The video never leaves this computer.`)))));
+    h('div.cam-grid', {}, h('section.panel', {}, cam.el, h('div.row.between', {}, ring.el, range), light, inputs.el, engine.can ? swipeChoice(engine) : null), h('section.panel', {}, h('h2', {}, 'Gesture log'), log),
+      h('section.panel.soft.full', {}, h('h2', {}, 'How to read this screen'), h('ul', {}, h('li', {}, `Hold an open palm still, fingers up, for ${s.armingHold} s to arm. The ring fills as you hold.`), h('li', {}, 'To turn a page, tilt your open hand to one side, or swipe it quickly. Bring it upright again before the next one.'), h('li', {}, 'Slow waves and quick repeats are ignored, and the log says why.'), h('li', {}, `Tracking below ${s.minTracking}% is ignored. The video never leaves this computer.`)))));
   list(); tick(); engine.addEventListener('frame', onFrame); engine.addEventListener('tick', tick);
   return () => { cam.stop(); engine.removeEventListener('frame', onFrame); engine.removeEventListener('tick', tick); };
 }

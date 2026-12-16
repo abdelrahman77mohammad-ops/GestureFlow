@@ -9,7 +9,9 @@ export const STABLE_FRAMES = 3;          // FR 4.3
 export class FilterManager {
   constructor(settings) { this.settings = settings; this.slots = []; this.nextId = 1; }
   accept(frame, aspect) {
-    const hands = frame.hands.filter((h) => h.conf * 100 >= this.settings.minTracking).map((h) => ({ h, f: new HandFrame(h, aspect) }));
+    const hands = frame.hands.filter((h) => h.conf * 100 >= this.settings.minTracking).map((h) => ({ h, f: new HandFrame(h, aspect) }))
+      // A blurred hand is sometimes found twice in the same place. Only the surer one is kept.
+      .filter(({ h, f }, i, all) => !all.some((o, k) => k !== i && Math.hypot(o.f.center[0] - f.center[0], o.f.center[1] - f.center[1]) < 0.6 * f.size && (o.h.conf > h.conf || (o.h.conf === h.conf && k < i))));
     const old = this.slots.filter((s) => frame.t - s.t < 500), taken = new Set(), now = [];
     for (const { h, f } of hands) {
       let best = null;
