@@ -1,0 +1,5 @@
+* text=auto
+*.task binary
+*.jpg binary
+*.png binary
+*.ico binary

@@ -1,0 +1,53 @@
+# GestureFlow
+
+Touchless Medical Interface System. A surgeon controls medical images, lab results and notes with hand gestures and voice, using an ordinary webcam and microphone.
+
+CSE251 Software Engineering, Alamein International University.
+
+> Demonstration system with simulated patients and computer-drawn sample images. It is not a clinical tool.
+
+## Team
+
+| Name | Service | Requirements | Main folders |
+|---|---|---|---|
+| Abdulrahman Mohammad | SS1 Gesture Recognition | FR 1 to 4 | `public/js/gesture` |
+| Youssef Gamal | SS2 Speech Recognition | FR 5 to 8 | `public/js/speech` |
+| Esraa Gamal | SS3 Image Viewer, SS4 Dashboard Interface | FR 9 to 12 | `public/js/viewer`, `public/js/pages`, `public/css` |
+| Youssef Elserafy | SS5 Authentication, SS6 Patient Records, SS7 Audit | FR 13 to 16 | `server` |
+| Nouran Reda | SS8 Safety Gate, SS9 Evaluation | FR 17 to 20 | `public/js/gate`, `public/js/evaluation`, `tests` |
+| Abdelrahman Bassem | SS10 System Support | FR 21 to 24 | `server/services/support.js`, `docs`, `desktop` |
+
+## How to run
+
+**As a computer app (Windows 10 or 11):** open `dist/GestureFlow/GestureFlow.exe`. Nothing needs to be installed. The folder is created by `npm run desktop` and is not stored in Git.
+
+**From the code:** install [Node.js](https://nodejs.org) 22.13 or newer, then:
+
+```
+npm install
+npm start
+```
+
+Open http://localhost:5210 in Microsoft Edge or Google Chrome and allow the camera and the microphone.
+
+Run the tests with `npm test`.
+
+## Demo accounts
+
+| User type | Username | Password |
+|---|---|---|
+| Surgeon | `dr.mohamed` | `Surgeon@251` |
+| OR staff | `nurse.mariam` | `Staff@251` |
+| Administrator | `admin.omar` | `Admin@251` |
+
+## Built with
+
+- Frontend: HTML, CSS and JavaScript modules
+- Backend: Node.js and Express
+- Database: SQLite, in `data/gestureflow.db`
+- Hand tracking: MediaPipe Hand Landmarker, on the user's own computer
+- Speech: the speech service of the browser
+
+## Guides
+
+[User guide](docs/USER_GUIDE.md) · [Installation and deployment](docs/INSTALL.md) · [API](docs/API.md) · [Architecture](docs/ARCHITECTURE.md) · [Requirements and tests](docs/TRACEABILITY.md)
