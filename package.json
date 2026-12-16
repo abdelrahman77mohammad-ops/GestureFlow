@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test \"tests/*.test.js\"",
-    "desktop": "powershell -ExecutionPolicy Bypass -File desktop/build.ps1"
+    "desktop": "powershell -ExecutionPolicy Bypass -File desktop/build.ps1",
+    "db": "node tools/show-db.js"
   },
   "engines": {
     "node": ">=22.13"

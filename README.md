@@ -12,6 +12,18 @@ CSE251 Software Engineering, Alamein International University.
 
 [Watch the demo video](docs/demo/gestureflow-demo.mp4) (1 minute): voice commands, zoom with both hands, a dictated note, and switching patient.
 
+## What is in this repository
+
+| Part | Where |
+|---|---|
+| Frontend | [`public`](public) |
+| Backend | [`server`](server), with the [API documentation](docs/API.md) |
+| Database integration | [Screenshots of the app and the database, before and after](docs/DATABASE.md) |
+| Demo video | [`docs/demo/gestureflow-demo.mp4`](docs/demo/gestureflow-demo.mp4) |
+| Clickable UI prototype | [`prototype`](prototype): 46 linked screens. Download the project and open `prototype/index.html` |
+| Deployment settings | [`render.yaml`](render.yaml), with the [steps](docs/INSTALL.md) |
+| Tests | [`tests`](tests), with the [requirements table](docs/TRACEABILITY.md) |
+
 ## Team
 
 | Name | Service | Requirements | Main folders |
@@ -36,7 +48,7 @@ npm start
 
 Open http://localhost:5210 in Microsoft Edge or Google Chrome and allow the camera and the microphone.
 
-Run the tests with `npm test`.
+Run the tests with `npm test`. See what is stored in the database with `npm run db`, or live with `npm run db notes -- --watch`.
 
 ## Demo accounts
 

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GestureFlow prototype</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e4e8ea; font: 15px "Segoe UI", system-ui, sans-serif; color: #15191b; }
+    header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 16px; background: #fff; border-bottom: 1px solid #cfd6d9; position: sticky; top: 0; z-index: 2; }
+    header b { margin-right: auto; }
+    button, select { font: 600 14px "Segoe UI", system-ui, sans-serif; min-height: 36px; padding: 0 12px; border: 1px solid #9aa5aa; border-radius: 6px; background: #fff; cursor: pointer; }
+    #stage { position: relative; max-width: 1440px; margin: 0 auto; background: #fff; box-shadow: 0 2px 14px #0003; }
+    #stage img { display: block; width: 100%; }
+    #stage a { position: absolute; border-radius: 6px; }
+    #stage a:hover, #stage a:focus-visible, .hints #stage a { background: #1f6db52b; outline: 2px solid #1f6db5; }
+  </style>
+</head>
+<body>
+  <header>
+    <b>GestureFlow prototype</b>
+    <label>Screen <select id="list"></select></label>
+    <button id="back">Back</button>
+    <button id="hints" aria-pressed="false">Show where to click</button>
+  </header>
+  <div id="stage"><img id="picture" alt=""><div id="spots"></div></div>
+  <script src="screens.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id), name = (k) => k.replaceAll('-', ' ').replace(/^./, (c) => c.toUpperCase());
+    for (const k in SCREENS) $('list').add(new Option(name(k), k));
+    function show() {
+      const id = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'login';
+      $('picture').src = 'screens/' + id + '.png'; $('picture').alt = 'Screen: ' + name(id); $('list').value = id; scrollTo(0, 0);
+      $('spots').replaceChildren(...SCREENS[id].spots.filter((s) => SCREENS[s.to]).map((s) => {
+        const a = document.createElement('a'); a.href = '#' + s.to; a.setAttribute('aria-label', 'Go to ' + name(s.to));
+        Object.assign(a.style, { left: s.x + '%', top: s.y + '%', width: s.w + '%', height: s.h + '%' }); return a;
+      }));
+    }
+    addEventListener('hashchange', show); $('list').onchange = (e) => { location.hash = e.target.value; }; $('back').onclick = () => history.back();
+    $('hints').onclick = (e) => { const on = document.body.classList.toggle('hints'); e.target.setAttribute('aria-pressed', on); };
+    show();
+  </script>
+</body>
+</html>
