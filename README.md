@@ -20,7 +20,7 @@ CSE251 Software Engineering, Alamein International University.
 | Backend | [`server`](server), with the [API documentation](docs/API.md) |
 | Database integration | [Screenshots of the app and the database, before and after](docs/DATABASE.md) |
 | Demo video | [`docs/demo/gestureflow-demo.mp4`](docs/demo/gestureflow-demo.mp4) |
-| Clickable UI prototype | [`prototype`](prototype): 46 linked screens. Download the project and open `prototype/index.html` |
+| Clickable UI prototype | [Open the prototype](https://abdelrahman77mohammad-ops.github.io/GestureFlow/prototype/): 46 linked screens. The files are in [`prototype`](prototype) |
 | Deployment settings | [`render.yaml`](render.yaml), with the [steps](docs/INSTALL.md) |
 | Tests | [`tests`](tests), with the [requirements table](docs/TRACEABILITY.md) |
 
