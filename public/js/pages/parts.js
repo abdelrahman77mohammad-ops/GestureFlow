@@ -58,8 +58,9 @@ export function cameraView(engine, big = false) {
     const c = engine.camera, hand = [...engine.gestures.hands].sort((a, b) => b.conf - a.conf)[0], raw = c.frame?.hands[0];
     c.draw(canvas, engine.settings.minTracking); off.hidden = c.state === 'on';
     if (c.state !== 'on') { off.textContent = c.state === 'starting' ? 'Starting the camera…' : c.state === 'unavailable' ? c.reason : 'The camera is off'; pose.textContent = conf.textContent = ''; return; }
-    const live = raw && hand;
+    const live = raw && hand, at = live ? hand.center[0] / c.aspect : 0.5;
     pose.textContent = live ? `Pose: ${POSE_NAMES[hand.pose === 'NONE' ? hand.seen : hand.pose]}` : raw ? 'Tracking is uncertain' : 'No hand in view';
+    if (at < 0.2 || at > 0.8) pose.textContent = 'Move your hand to the middle';
     conf.textContent = raw ? `Tracking ${Math.round(raw.conf * 100)}%` : '';
   };
   engine.addEventListener('tick', draw); const onFrame = () => draw(); engine.addEventListener('frame', onFrame);

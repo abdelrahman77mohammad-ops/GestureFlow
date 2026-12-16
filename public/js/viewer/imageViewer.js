@@ -8,7 +8,7 @@ export class ImageViewer {
     this.img = h('img', { alt: '', draggable: 'false' });
     this.title = h('div.v-title'); this.zoomText = h('div.v-zoom'); this.who = h('div.v-who'); this.dots = h('div.v-dots');
     this.el = h('div.viewer', {}, this.img, this.title, this.zoomText, this.who, this.dots);
-    this.img.addEventListener('load', () => this.draw());
+    this.img.addEventListener('load', () => { this.draw(); this.img.style.visibility = ''; });      // never shown before it has its size
     new ResizeObserver(() => this.draw()).observe(this.el);
   }
   load(patient) { this.patient = patient; this.images = patient?.images ?? []; this.history = []; this.view = { index: 0, zoom: 1, x: 0, y: 0 }; this.draw(); }
@@ -35,7 +35,7 @@ export class ImageViewer {
     this.title.textContent = ''; this.zoomText.textContent = image ? `${Math.round(view.zoom * 100)}%` : '';
     if (!image) { fill(this.title, h('b', {}, patient ? 'This patient has no images' : 'No patient is open')); this.who.textContent = ''; fill(this.dots); return; }
     const src = `/images/${image.file}`;
-    if (this.img.getAttribute('src') !== src) { this.img.src = src; this.img.alt = `${image.title}, ${patient.name}`; }
+    if (this.img.getAttribute('src') !== src) { this.img.style.visibility = 'hidden'; this.img.src = src; this.img.alt = `${image.title}, ${patient.name}`; }
     fill(this.title, h('b', {}, image.title), h('span', {}, this.text));                                           // FR 9.1
     this.who.textContent = `${patient.name}   MRN ${patient.mrn}`;                                                 // FR 10.2
     fill(this.dots, images.map((x, i) => h('i', { class: i === view.index ? 'on' : '' })));

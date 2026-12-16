@@ -4,7 +4,7 @@ import { cameraView, inputButtons, stateRing } from './parts.js';
 
 const NAMES = { ARMED: 'Open palm', SWIPE_LEFT: 'Swipe left', SWIPE_RIGHT: 'Swipe right', ZOOM_END: 'Zoom', PAN_END: 'Pan', THUMBS_UP: 'Thumbs-up', THUMBS_DOWN: 'Thumbs-down' };
 export function cameraPage(main, engine) {
-  const cam = cameraView(engine, true), inputs = inputButtons(engine, false), ring = stateRing(), log = h('div.g-log', {}), range = h('p.distance', {}), rows = [], a = engine.gestures.arming, s = engine.settings;
+  const cam = cameraView(engine, true), inputs = inputButtons(engine, false), ring = stateRing(), log = h('div.g-log', {}), range = h('p.distance', {}), light = h('p.small', {}), rows = [], a = engine.gestures.arming, s = engine.settings;
   let last = null, hold = 0;
   const add = (name, text, result) => { rows.unshift({ name, text, result, at: new Date() }); rows.length = Math.min(rows.length, 9); list(); };
   const list = () => fill(log, rows.length ? rows.map((r) => h('div.g-row', {}, h('div', {}, h('b', {}, r.name), h('span', {}, `${time(r.at)}  ${r.text}`)), pill(r.result, r.result === 'Accepted' ? 'ok' : 'warn', r.result === 'Accepted' ? '✓' : '✕'))) : h('p.muted', {}, 'Turn the camera on and try a gesture.'));
@@ -20,12 +20,15 @@ export function cameraPage(main, engine) {
     }
     if (hold > 0.15 && a.progress === 0 && !a.isArmed() && !engine.gestures.hands.length) add('Arming hold', 'the hand left the camera view', 'Cancelled');
     hold = a.progress;
-    const size = hand?.size;                                                     // FR 3.5: a hand is about 0.5 of the picture at 40 cm and 0.14 at 100 cm
-    range.textContent = !frame.hands.length ? 'Show one hand to the camera.' : !size ? `Tracking is below ${s.minTracking}%, so gestures are ignored.` : size > 0.6 ? 'Your hand is very close. Move back a little.' : size < 0.1 ? 'Your hand is far away. Come closer.' : 'The distance is good (about 40 to 100 cm).';
+    const size = hand?.size, size0 = (x) => x.size <= 0.6;                                                     // FR 3.5: a hand is about 0.5 of the picture at 40 cm and 0.14 at 100 cm
+    const rate = Math.round(engine.camera.fps);
+    light.textContent = rate < 20 ? `The camera takes only ${rate} pictures a second. Add light so fast swipes are seen.` : `The camera takes ${rate} pictures a second.`; light.classList.toggle('bad-text', rate < 20);
+    const at = hand && hand.center[0] / engine.camera.aspect;
+    range.textContent = at !== undefined && (at < 0.22 || at > 0.78) && size0(hand) ? 'Move your hand to the middle, so there is room to swipe.' : !frame.hands.length ? 'Show one hand to the camera.' : !size ? `Tracking is below ${s.minTracking}%, so gestures are ignored.` : size > 0.6 ? 'Your hand is very close. Move back a little.' : size < 0.1 ? 'Your hand is far away. Come closer.' : 'The distance is good (about 40 to 100 cm).';
   };
-  const tick = () => { const armed = a.isArmed(), left = a.secondsLeft(performance.now()); ring.set(a.state(), armed ? left / s.autoDisarm : a.progress, Math.ceil(left)); inputs.update(); if (engine.camera.state !== 'on') range.textContent = ''; };
+  const tick = () => { const armed = a.isArmed(), left = a.secondsLeft(performance.now()); ring.set(a.state(), armed ? left / s.autoDisarm : a.progress, Math.ceil(left)); inputs.update(); if (engine.camera.state !== 'on') range.textContent = light.textContent = ''; };
   fill(main, h('div.title', {}, h('h1', {}, 'Camera check'), h('p', {}, 'See what the system sees before you use it. Nothing on this page changes a record.')),
-    h('div.cam-grid', {}, h('section.panel', {}, cam.el, h('div.row.between', {}, ring.el, range), inputs.el), h('section.panel', {}, h('h2', {}, 'Gesture log'), log),
+    h('div.cam-grid', {}, h('section.panel', {}, cam.el, h('div.row.between', {}, ring.el, range), light, inputs.el), h('section.panel', {}, h('h2', {}, 'Gesture log'), log),
       h('section.panel.soft.full', {}, h('h2', {}, 'How to read this screen'), h('ul', {}, h('li', {}, `Hold an open palm still, fingers up, for ${s.armingHold} s to arm. The ring fills as you hold.`), h('li', {}, 'Swipes must be fast, long and straight. Slow waves and quick repeats are ignored, and the log says why.'), h('li', {}, 'After a swipe, bring your hand back slowly so it is not read as a swipe the other way.'), h('li', {}, `Tracking below ${s.minTracking}% is ignored. The video never leaves this computer.`)))));
   list(); tick(); engine.addEventListener('frame', onFrame); engine.addEventListener('tick', tick);
   return () => { cam.stop(); engine.removeEventListener('frame', onFrame); engine.removeEventListener('tick', tick); };

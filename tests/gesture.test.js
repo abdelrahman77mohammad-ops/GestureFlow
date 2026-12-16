@@ -46,6 +46,15 @@ test('FR 4.1 slow, short and diagonal movements are not swipes', () => {
 test('FR 4.1 a hand that jumps from one place to another is not a swipe', () => {
   const p = armed(); p.hold(300, hand('OPEN_PALM', 0.7, 0.7)).hold(300, hand('OPEN_PALM', 0.3, 0.7)); assert.equal(count(p, 'SWIPE_LEFT'), 0);
 });
+test('FR 3.1 a dark room: the hand is lost on the way and comes back further along', () => {
+  const p = armed(); p.hold(300, hand('OPEN_PALM', 0.7, 0.7)).none(250).hold(200, hand('OPEN_PALM', 0.35, 0.72)); assert.equal(count(p, 'SWIPE_LEFT'), 1);
+});
+test('FR 3.1 the hand leaves the picture at the side it moves to', () => {
+  const p = armed(); p.hold(700, hand('OPEN_PALM', 0.28, 0.7)).clear(); p.move(100, (k) => hand('OPEN_PALM', 0.28 - 0.15 * k, 0.7)).none(400); assert.equal(count(p, 'SWIPE_LEFT'), 1);
+});
+test('FR 4.1 lowering the hand, or taking it away slowly, is not a swipe', () => {
+  const p = armed(); p.move(250, (k) => hand('OPEN_PALM', 0.5, 0.7 + 0.4 * k)).none(600).hold(400, hand('OPEN_PALM', 0.5, 0.7)).move(900, (k) => hand('OPEN_PALM', 0.5 - 0.35 * k, 0.7)).none(600); assert.equal(count(p, 'SWIPE_LEFT') + count(p, 'SWIPE_RIGHT'), 0);
+});
 test('FR 4.2 a second swipe within 600 ms is ignored with the reason', () => {
   const p = armed(); p.move(230, (k) => hand('OPEN_PALM', 0.7 - 0.4 * k, 0.7)).move(230, (k) => hand('OPEN_PALM', 0.3 + 0.4 * k, 0.7));
   assert.equal(count(p, 'SWIPE_LEFT') + count(p, 'SWIPE_RIGHT'), 1); assert.ok(p.events.some((e) => e.type === 'IGNORED' && /600/.test(e.reason)));

@@ -10,7 +10,7 @@ export class FilterManager {
   constructor(settings) { this.settings = settings; this.slots = []; this.nextId = 1; }
   accept(frame, aspect) {
     const hands = frame.hands.filter((h) => h.conf * 100 >= this.settings.minTracking).map((h) => ({ h, f: new HandFrame(h, aspect) }));
-    const old = this.slots.filter((s) => frame.t - s.t < 350), taken = new Set(), now = [];
+    const old = this.slots.filter((s) => frame.t - s.t < 500), taken = new Set(), now = [];
     for (const { h, f } of hands) {
       let best = null;
       for (const s of old) {
@@ -74,7 +74,7 @@ export class GestureManager {
   process(frame, { confirming = false } = {}) {
     const hands = this.hands = this.filter.accept(frame, this.aspect), events = [];
     if (!confirming) { const e = this.arming.update(hands, frame.t); if (e) events.push(e); }
-    const context = { armed: this.arming.isArmed(), confirming };
+    const context = { armed: this.arming.isArmed(), confirming, width: this.aspect };
     for (const d of this.detectors) events.push(...d.detect(hands, frame.t, context));
     return events;
   }

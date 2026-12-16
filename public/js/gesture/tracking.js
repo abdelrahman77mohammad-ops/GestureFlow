@@ -15,7 +15,7 @@ export class TrackingManager {
   constructor({ onFrame, onState }) {
     this.onFrame = onFrame; this.onState = onState; this.state = 'off'; this.reason = ''; this.aspect = 4 / 3;
     this.video = Object.assign(document.createElement('video'), { muted: true, playsInline: true });
-    this.frameTimes = []; this.frame = null; this.run = 0;
+    this.frameTimes = []; this.frame = null; this.fps = 0; this.run = 0;
   }
   set(state, reason = '') { this.state = state; this.reason = reason; this.onState(); }
 
@@ -49,11 +49,13 @@ export class TrackingManager {
     this.set('off');
   }
   loop(landmarker, run) {
-    this.seen = 0;
+    this.seen = 0; this.lastFrame = 0; this.fps = 30;
     const next = () => this.video.requestVideoFrameCallback ? this.video.requestVideoFrameCallback(step) : requestAnimationFrame((t) => step(t));
     const step = (now, meta) => {
       if (run !== this.run) return;
       const t = performance.now();
+      if (this.lastFrame) this.fps += 0.08 * (1000 / Math.max(1, t - this.lastFrame) - this.fps);
+      this.lastFrame = t;
       try {
         const r = landmarker.detectForVideo(this.video, t);
         const r4 = (x) => Math.round(x * 1e4) / 1e4;

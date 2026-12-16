@@ -5,57 +5,67 @@ export class GestureDetector {
 }
 
 // FR 3.1, 4.1, 4.2: fast, long, mostly straight and horizontal, at least 600 ms after the last one.
-// A fast hand is blurred, and in room light many webcams take only 15 pictures a second. So the hand, or its pose,
-// may be missing for some pictures in the middle of a real swipe, and the path must survive that.
-const LOST_MS = 350, FASTEST = 45;        // no hand moves more than 45 hand-sizes a second: that is a tracking error
+// In a dark room a webcam takes few pictures and a fast hand is so blurred that the model loses it. A slow hand is
+// not blurred, so a hand that is lost and comes back further along was moving fast. Three ways to see one swipe:
+//   1. the hand is followed all the way,
+//   2. it is lost on the way and comes back as an open hand,
+//   3. it leaves the picture at the side it was moving to.
+const LOST_MS = 500, FASTEST = 45;        // no hand moves more than 45 hand-sizes a second: that is a tracking error
 export class SwipeDetector extends GestureDetector {
   constructor(settings) { super(); this.settings = settings; this.paths = new Map(); this.last = -Infinity; this.reported = -Infinity; }
-  detect(hands, t) {
-    const out = [];
-    for (const [id, p] of this.paths) if (t - p.t > LOST_MS) this.paths.delete(id);
+  detect(hands, t, { width = 4 / 3 } = {}) {
+    const out = [], add = (e) => { if (e) out.push(e); };
+    for (const [id, p] of this.paths) {
+      if (t - p.t > LOST_MS) this.paths.delete(id);
+      else if (t - p.t > 120 && !p.left && !hands.some((h) => h.id === id)) { p.left = true; const m = p.sure >= 3 && this.leaving(p.points, width); if (m) { add(this.decide(m, t)); this.paths.delete(id); } }
+    }
     for (const h of hands) {
       let p = this.paths.get(h.id);
-      if (h.seen === 'OPEN_PALM') { if (!p) { if (h.pose !== 'OPEN_PALM') continue; this.paths.set(h.id, p = { points: [], t }); } p.open = t; }
+      const open = h.seen === 'OPEN_PALM';
+      if (open) { if (!p) this.paths.set(h.id, p = { points: [], t, sure: 0 }); p.open = t; p.sure++; }
       if (!p) continue;
-      p.t = t;
+      p.t = t; p.left = false;
       if (['FIST', 'PINCH', 'THUMBS_UP', 'THUMBS_DOWN'].includes(h.pose) || t - p.open > 500) { this.paths.delete(h.id); continue; }
-      const q = { t, x: h.center[0], y: h.center[1], size: h.size }, b = p.points.at(-1);
+      const q = { t, x: h.center[0], y: h.center[1], flick: h.swipePoint[0], size: h.size, open }, b = p.points.at(-1);
       if (b && Math.hypot(q.x - b.x, q.y - b.y) / q.size / ((t - b.t) / 1000) > FASTEST) p.points = [];
       p.points.push(q);
-      while (t - p.points[0].t > 600) p.points.shift();
-      const e = this.measure(p, t);
-      if (e) out.push(e);
+      while (t - p.points[0].t > 700) p.points.shift();
+      const m = p.sure >= 3 && this.measure(p.points);                    // FR 4.3: an open hand in at least 3 pictures
+      if (m) { const e = this.decide(m, t); if (e && e.type !== 'IGNORED') p.points = [q]; else if (e && /600/.test(e.reason)) p.points = [q]; add(e); }
     }
     return out;
   }
-  // When the hand was lost for a moment, it must also be seen moving the same way just before or after that.
-  // A still hand that disappears and comes back somewhere else is not a swipe.
-  sawMovement(points, from, side) {
-    let lost = false, moving = false;
-    for (let i = Math.max(1, from); i < points.length; i++) {
-      const a = points[i - 1], b = points[i], dt = b.t - a.t;
-      if (dt > 100) { if (i > from) lost = true; } else if (side * (b.x - a.x) / b.size / (dt / 1000) > 1.5) moving = true;
-    }
-    return !lost || moving;
-  }
-  measure(p, t) {
-    const b = p.points.at(-1), { swipeSpeed, swipeDistance } = this.settings;
-    let best = null;
-    for (const [i, a] of p.points.slice(0, -1).entries()) {
-      const dt = (b.t - a.t) / 1000, size = (a.size + b.size) / 2, dx = b.x - a.x, dy = b.y - a.y;
-      const length = Math.abs(dx) / size, speed = length / dt;
-      if (dt < 0.06 || Math.abs(dy) > 0.6 * Math.abs(dx) || length < swipeDistance) continue;
-      if (!this.sawMovement(p.points, i, Math.sign(dx))) continue;
+  // The best movement that ends at the newest point.
+  measure(points) {
+    const b = points.at(-1); let best = null;
+    for (const [i, a] of points.slice(0, -1).entries()) {
+      const size = (a.size + b.size) / 2, palm = b.x - a.x, flick = b.flick - a.flick, dx = Math.abs(flick) > Math.abs(palm) ? flick : palm, length = Math.abs(dx) / size;
+      if (b.t - a.t < 60 || Math.abs(b.y - a.y) > 0.6 * Math.abs(dx) || length < this.settings.swipeDistance) continue;
+      let lost = 0, moving = false;
+      for (let k = i + 1; k < points.length; k++) {
+        const u = points[k - 1], v = points[k], dt = v.t - u.t;
+        if (dt > 100) lost += dt - 33; else if (Math.sign(dx) * (v.x - u.x) / v.size / (dt / 1000) > 1.5) moving = true;
+      }
+      // Lost on the way: it must come back as an open hand of about the same size, or be seen moving the same way.
+      if (lost && !moving && !(a.open && b.open && a.size / b.size > 0.72 && a.size / b.size < 1.39)) continue;
+      const speed = length / ((b.t - a.t - lost * 0.6) / 1000);          // nobody knows how long the hand rested while it was lost
       if (!best || speed > best.speed) best = { speed, length, dx };
     }
-    if (!best) return null;
-    const type = best.dx < 0 ? 'SWIPE_LEFT' : 'SWIPE_RIGHT', value = { speed: +best.speed.toFixed(1), length: +best.length.toFixed(1) };
-    if (best.speed < swipeSpeed) {
+    return best;
+  }
+  leaving(points, width) {
+    const b = points.at(-1), a = points.findLast((p) => b.t - p.t >= 30 && b.t - p.t <= 300 && Math.abs(b.x - p.x) / b.size > 0.35);
+    if (!a) return null;
+    const dx = b.x - a.x, length = Math.abs(dx) / b.size, speed = length / ((b.t - a.t) / 1000), room = dx < 0 ? b.x : width - b.x;
+    return speed >= this.settings.swipeSpeed * 0.7 && Math.abs(b.y - a.y) <= 0.6 * Math.abs(dx) && room < 1.4 * b.size ? { speed: Math.max(speed, this.settings.swipeSpeed), length, dx } : null;
+  }
+  decide(m, t) {
+    const type = m.dx < 0 ? 'SWIPE_LEFT' : 'SWIPE_RIGHT', value = { speed: +m.speed.toFixed(1), length: +m.length.toFixed(1) };
+    if (m.speed < this.settings.swipeSpeed) {
       if (t - this.reported < 800 || t - this.last < 800) return null;
       this.reported = t;
-      return { type: 'IGNORED', of: type, t, value, reason: `Too slow: ${value.speed} hand-sizes/s, needs ${swipeSpeed}` };
+      return { type: 'IGNORED', of: type, t, value, reason: `Too slow: ${value.speed} hand-sizes/s, needs ${this.settings.swipeSpeed}` };
     }
-    p.points = [p.points.at(-1)];
     if (t - this.last < 600) {
       this.reported = t;
       return { type: 'IGNORED', of: type, t, value, reason: `Only ${Math.round(t - this.last)} ms after the last swipe, needs 600` };
