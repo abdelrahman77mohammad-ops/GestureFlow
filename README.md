@@ -8,9 +8,9 @@ CSE251 Software Engineering, Alamein International University.
 
 ## Demo
 
-[![The surgeon's screen](docs/screenshots/viewer.png)](docs/demo/gestureflow-demo.mp4)
+[![The surgeon's screen](docs/screenshots/viewer.png)](https://abdelrahman77mohammad-ops.github.io/GestureFlow/docs/demo/gestureflow-demo.mp4)
 
-[Watch the demo video](docs/demo/gestureflow-demo.mp4) (1 minute): voice commands, zoom with both hands, a dictated note, and switching patient.
+[Watch the demo video](https://abdelrahman77mohammad-ops.github.io/GestureFlow/docs/demo/gestureflow-demo.mp4) (7 minutes, Arabic narration): every page with the three user types, the real hand gestures, the database changing live, and the backend code.
 
 ## What is in this repository
 
@@ -19,7 +19,7 @@ CSE251 Software Engineering, Alamein International University.
 | Frontend | [`public`](public) |
 | Backend | [`server`](server), with the [API documentation](docs/API.md) |
 | Database integration | [Screenshots of the app and the database, before and after](docs/DATABASE.md) |
-| Demo video | [`docs/demo/gestureflow-demo.mp4`](docs/demo/gestureflow-demo.mp4) |
+| Demo video | [Watch it online](https://abdelrahman77mohammad-ops.github.io/GestureFlow/docs/demo/gestureflow-demo.mp4), file: [`docs/demo/gestureflow-demo.mp4`](docs/demo/gestureflow-demo.mp4) |
 | Clickable UI prototype | [Open the prototype](https://abdelrahman77mohammad-ops.github.io/GestureFlow/prototype/): 46 linked screens. The files are in [`prototype`](prototype) |
 | Deployment settings | [`render.yaml`](render.yaml), with the [steps](docs/INSTALL.md) |
 | Tests | [`tests`](tests), with the [requirements table](docs/TRACEABILITY.md) |
