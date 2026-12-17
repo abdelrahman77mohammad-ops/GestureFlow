@@ -59,3 +59,7 @@ A saved note cannot be changed or deleted. You cannot switch patient while a dra
 | Microphone not available | Type the commands. Voice needs Edge or Chrome and an internet connection |
 | Swipes are ignored | Open Camera check. The log gives the reason for every ignored movement |
 | No hand in view | Use more light, and stay 40 to 100 cm from the camera |
+| Swiping to the right shows the previous image | Open Camera check and press Switch direction. The app remembers your choice on this computer |
+| Account is locked after 5 wrong passwords | Wait 15 minutes and try again, or ask an administrator to unlock the account in User accounts |
+| You are asked to log in again after a long time without use | Sessions end after 60 minutes of inactivity. Log in again to continue; any unsaved draft note is kept |
+| A spoken name could be two patients | Say the patient's full name, or choose the patient directly from the patient list |
