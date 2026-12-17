@@ -6,6 +6,12 @@ CSE251 Software Engineering, Alamein International University.
 
 > Demonstration system with simulated patients and computer-drawn sample images. It is not a clinical tool.
 
+## Website
+
+**[gestureflow-production.up.railway.app](https://gestureflow-production.up.railway.app)**
+
+Log in with one of the [demo accounts](#demo-accounts). Use Google Chrome or Microsoft Edge and allow the camera and the microphone.
+
 ## Demo
 
 [![The surgeon's screen](docs/screenshots/viewer.png)](https://abdelrahman77mohammad-ops.github.io/GestureFlow/docs/demo/gestureflow-demo.mp4)
@@ -21,7 +27,7 @@ CSE251 Software Engineering, Alamein International University.
 | Database integration | [Screenshots of the app and the database, before and after](docs/DATABASE.md) |
 | Demo video | [Watch it online](https://abdelrahman77mohammad-ops.github.io/GestureFlow/docs/demo/gestureflow-demo.mp4), file: [`docs/demo/gestureflow-demo.mp4`](docs/demo/gestureflow-demo.mp4) |
 | Clickable UI prototype | [Open the prototype](https://abdelrahman77mohammad-ops.github.io/GestureFlow/prototype/): 46 linked screens. The files are in [`prototype`](prototype) |
-| Deployment settings | [`render.yaml`](render.yaml), with the [steps](docs/INSTALL.md) |
+| Deployment | [Open the website](https://gestureflow-production.up.railway.app), hosted on Railway. [Deployment steps](docs/INSTALL.md#on-a-free-hosting-service-railway) |
 | Tests | [`tests`](tests), with the [requirements table](docs/TRACEABILITY.md) |
 
 ## Team

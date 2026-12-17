@@ -25,12 +25,17 @@ All data is in the `data` folder beside the program. To make a backup, close the
 | `DATA_DIR` | Folder of the database | `data` |
 | `NODE_ENV` | `production` listens on the network and forces HTTPS | not set |
 
-## On a free hosting service (Render)
+## On a free hosting service (Railway)
+
+The website runs at https://gestureflow-production.up.railway.app
 
 1. Push the code to a public GitHub repository.
-2. On render.com choose New, Blueprint, and select the repository. The file `render.yaml` holds all the settings.
-3. Open the address that Render shows. It uses HTTPS, which the camera and the microphone need.
+2. On railway.com create an empty project, choose GitHub Repository, and paste the address of the repository.
+3. In Variables set `NODE_ENV=production`, `NODE_VERSION=24` and `PORT=8080`, then choose Deploy.
+4. In Settings, Networking, choose Generate Domain. The address uses HTTPS, which the camera and the microphone need.
 
-On the free plan the server sleeps when nobody uses it, so the first visit can take about a minute. The free plan also has no permanent disk: after a restart the database returns to the demonstration data. A paid disk, with `DATA_DIR` set to its folder, keeps the data.
+The database returns to the demonstration data after every new deployment. To keep the data, add a volume and set `DATA_DIR` to its folder. A new commit is not deployed by itself when the repository was added by its address: deploy it again from Railway.
+
+The file `render.yaml` holds the same settings for Render, which asks for a payment card.
 
 Anyone who can read the repository can read the demo passwords. Never put real patient data in this system.
