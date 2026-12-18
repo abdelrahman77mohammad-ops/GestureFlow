@@ -76,3 +76,8 @@ test('FR 2.4 the auto-disarm time does not run while a question is open', async 
   const x = setup(); x.arm(); x.go(5000); await x.gate.submit(V('switchPatient', '40877')); x.go(7000); await x.gate.submit(V('cancel')); x.go(9000); assert.equal(x.arming.isArmed(), true); x.go(1500); assert.equal(x.arming.isArmed(), false);
 });
 test('FR 6.5 standby turns gesture control off', async () => { const x = setup(); x.arm(); await x.gate.submit(V('standby', null, false)); assert.equal(x.arming.isArmed(), false); });
+test('FR 15 discarding a note asks first', async () => {
+  const x = setup(); x.s.draft = { mrn: '40213', text: 'Stable.' };
+  assert.equal((await x.gate.submit(V('discardNote'))).status, 'waiting'); await x.gate.submit(G('cancel')); assert.ok(x.s.draft);
+  await x.gate.submit(V('discardNote')); await x.gate.submit(G('confirm')); assert.equal(x.s.draft, null);
+});
