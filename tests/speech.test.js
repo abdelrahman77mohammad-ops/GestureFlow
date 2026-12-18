@@ -102,6 +102,10 @@ test('FR 6.1, 6.2, 6.3, 6.5 wake word variants, similarity threshold and standby
     assert.equal(r.wake, true, phrase);
   }
 
+  assert.equal(voice.parse('Flow, previous').name, 'previousImage');
+  assert.equal(voice.parse('Flow, make it bigger').name, 'zoomIn');
+  assert.equal(voice.parse('Flow, make it smaller').name, 'zoomOut');
+
   assert.equal(voice.parse('standby').name, 'standby');
   assert.equal(voice.parse('Flow, stand by').name, 'standby');
   assert.equal(voice.parse('Flow').error, 'No matching command. Nothing happened.');
