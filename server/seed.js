@@ -42,6 +42,7 @@ export const VOICE_COMMANDS = [
   ['next image', 'nextImage', 'Show the next image', true], ['next', 'nextImage', '', false],
   ['previous image', 'previousImage', 'Show the previous image', true], ['go back', 'previousImage', '', false],
   ['zoom in', 'zoomIn', 'Make the image larger', true], ['zoom out', 'zoomOut', 'Make the image smaller', true],
+  ['previous', 'previousImage', '', false], ['make it bigger', 'zoomIn', '', false], ['make it smaller', 'zoomOut', '', false],
   ['reset view', 'resetView', 'Return to 100%, centred', true], ['undo', 'undo', 'Undo the last view change', true],
   ['open lab results', 'openLabs', 'Show the lab results', true], ['show lab results', 'openLabs', '', false], ['open labs', 'openLabs', '', false],
   ['open notes', 'openNotes', 'Show the saved notes', true], ['show notes', 'openNotes', '', false],
