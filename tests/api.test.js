@@ -76,3 +76,11 @@ test('FR 20.4 a trial keeps landmarks only', async () => {
 test('Requests from other sites are refused', async () => {
   const r = await fetch(`${base}/logout`, { method: 'POST', headers: { Cookie: surgeon } }); assert.equal(r.status, 403);
 });
+test('FR 13.5 staff and admin cannot write a draft note or control the room screen', async () => {
+  for (const user of [staff, admin]) {
+    const draft = await call(user, 'PUT', '/draft', { mrn: '40213', text: 'Not allowed' });
+    assert.equal(draft.status, 403);
+    const room = await call(user, 'PUT', '/room', {});
+    assert.equal(room.status, 403);
+  }
+});
